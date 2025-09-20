@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions
+  xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+  xmlns:tns="http://example.com/exam"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+  targetNamespace="http://example.com/exam"
+  name="ExamService">
+
+  <types>
+    <xsd:schema targetNamespace="http://example.com/exam" elementFormDefault="qualified">
+
+      <!-- Security header -->
+      <xsd:element name="SecurityHeader">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="token" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <!-- Exam model -->
+      <xsd:complexType name="Exam">
+        <xsd:sequence>
+          <xsd:element name="id" type="xsd:string"/>
+          <xsd:element name="courseId" type="xsd:string"/>
+          <xsd:element name="roomId" type="xsd:string"/>
+          <xsd:element name="sessionId" type="xsd:string"/>
+          <xsd:element name="teacherId" type="xsd:string"/>
+          <xsd:element name="date" type="xsd:string"/>       <!-- yyyy-MM-dd -->
+          <xsd:element name="startTime" type="xsd:string"/>  <!-- HH:mm -->
+          <xsd:element name="endTime" type="xsd:string"/>    <!-- HH:mm -->
+          <xsd:element name="type" type="xsd:string"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <!-- CreateExam -->
+      <xsd:element name="CreateExamRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="courseId" type="xsd:string"/>
+          <xsd:element name="roomId" type="xsd:string"/>
+          <xsd:element name="sessionId" type="xsd:string"/>
+          <xsd:element name="teacherId" type="xsd:string"/>
+          <xsd:element name="date" type="xsd:string"/>
+          <xsd:element name="startTime" type="xsd:string"/>
+          <xsd:element name="endTime" type="xsd:string"/>
+          <xsd:element name="type" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="CreateExamResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="examId" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+      <!-- GetExamById -->
+      <xsd:element name="GetExamByIdRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="examId" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetExamByIdResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="exam" type="tns:Exam"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+      <!-- ListExamsBySession -->
+      <xsd:element name="ListExamsBySessionRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="sessionId" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="ListExamsBySessionResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="exam" type="tns:Exam" minOccurs="0" maxOccurs="unbounded"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+      <!-- UpdateExamTime -->
+      <xsd:element name="UpdateExamTimeRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="examId" type="xsd:string"/>
+          <xsd:element name="newDate" type="xsd:string" minOccurs="0"/>
+          <xsd:element name="newStartTime" type="xsd:string"/>
+          <xsd:element name="newEndTime" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="UpdateExamTimeResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="success" type="xsd:boolean"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+      <!-- DeleteExam -->
+      <xsd:element name="DeleteExamRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="examId" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="DeleteExamResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="success" type="xsd:boolean"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+    </xsd:schema>
+  </types>
+
+  <!-- Messages -->
+  <message name="SecurityHeaderMessage"><part name="auth" element="tns:SecurityHeader"/></message>
+
+  <message name="CreateExamRequestMessage"><part name="parameters" element="tns:CreateExamRequest"/></message>
+  <message name="CreateExamResponseMessage"><part name="parameters" element="tns:CreateExamResponse"/></message>
+
+  <message name="GetExamByIdRequestMessage"><part name="parameters" element="tns:GetExamByIdRequest"/></message>
+  <message name="GetExamByIdResponseMessage"><part name="parameters" element="tns:GetExamByIdResponse"/></message>
+
+  <message name="ListExamsBySessionRequestMessage"><part name="parameters" element="tns:ListExamsBySessionRequest"/></message>
+  <message name="ListExamsBySessionResponseMessage"><part name="parameters" element="tns:ListExamsBySessionResponse"/></message>
+
+  <message name="UpdateExamTimeRequestMessage"><part name="parameters" element="tns:UpdateExamTimeRequest"/></message>
+  <message name="UpdateExamTimeResponseMessage"><part name="parameters" element="tns:UpdateExamTimeResponse"/></message>
+
+  <message name="DeleteExamRequestMessage"><part name="parameters" element="tns:DeleteExamRequest"/></message>
+  <message name="DeleteExamResponseMessage"><part name="parameters" element="tns:DeleteExamResponse"/></message>
+
+  <!-- PortType -->
+  <portType name="ExamPortType">
+    <operation name="CreateExam">
+      <input message="tns:CreateExamRequestMessage"/>
+      <output message="tns:CreateExamResponseMessage"/>
+    </operation>
+    <operation name="GetExamById">
+      <input message="tns:GetExamByIdRequestMessage"/>
+      <output message="tns:GetExamByIdResponseMessage"/>
+    </operation>
+    <operation name="ListExamsBySession">
+      <input message="tns:ListExamsBySessionRequestMessage"/>
+      <output message="tns:ListExamsBySessionResponseMessage"/>
+    </operation>
+    <operation name="UpdateExamTime">
+      <input message="tns:UpdateExamTimeRequestMessage"/>
+      <output message="tns:UpdateExamTimeResponseMessage"/>
+    </operation>
+    <operation name="DeleteExam">
+      <input message="tns:DeleteExamRequestMessage"/>
+      <output message="tns:DeleteExamResponseMessage"/>
+    </operation>
+  </portType>
+
+  <!-- Binding (secured with header) -->
+  <binding name="ExamBinding" type="tns:ExamPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+
+    <operation name="CreateExam">
+      <soap:operation soapAction="http://example.com/exam/CreateExam"/>
+      <input><soap:header message="tns:SecurityHeaderMessage" part="auth" use="literal"/><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+
+    <operation name="GetExamById">
+      <soap:operation soapAction="http://example.com/exam/GetExamById"/>
+      <input><soap:header message="tns:SecurityHeaderMessage" part="auth" use="literal"/><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+
+    <operation name="ListExamsBySession">
+      <soap:operation soapAction="http://example.com/exam/ListExamsBySession"/>
+      <input><soap:header message="tns:SecurityHeaderMessage" part="auth" use="literal"/><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+
+    <operation name="UpdateExamTime">
+      <soap:operation soapAction="http://example.com/exam/UpdateExamTime"/>
+      <input><soap:header message="tns:SecurityHeaderMessage" part="auth" use="literal"/><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+
+    <operation name="DeleteExam">
+      <soap:operation soapAction="http://example.com/exam/DeleteExam"/>
+      <input><soap:header message="tns:SecurityHeaderMessage" part="auth" use="literal"/><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+
+  <!-- Service -->
+  <service name="ExamService">
+    <port name="ExamPort" binding="tns:ExamBinding">
+      <soap:address location="http://localhost:9090/ws/exam"/>
+    </port>
+  </service>
+</definitions>

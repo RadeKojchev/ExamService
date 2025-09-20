@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions
+  xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+  xmlns:tns="http://example.com/auth"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+  targetNamespace="http://example.com/auth"
+  name="AuthService">
+
+  <types>
+    <xsd:schema targetNamespace="http://example.com/auth" elementFormDefault="qualified">
+      <!-- Security header -->
+      <xsd:element name="SecurityHeader">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="token" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <!-- Ping -->
+      <xsd:element name="PingRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="msg" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="PingResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="echo" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+      <!-- RegisterUser -->
+      <xsd:element name="RegisterUserRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="email" type="xsd:string"/>
+          <xsd:element name="password" type="xsd:string"/>
+          <xsd:element name="fullName" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="RegisterUserResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="userId" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+      <!-- LoginUser -->
+      <xsd:element name="LoginUserRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="email" type="xsd:string"/>
+          <xsd:element name="password" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="LoginUserResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="token" type="xsd:string"/>
+          <xsd:element name="expiresInSeconds" type="xsd:int"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+      <!-- DeregisterUser (secured) -->
+      <xsd:element name="DeregisterUserRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="userId" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="DeregisterUserResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="success" type="xsd:boolean"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+      <!-- SecureEcho (example secured op) -->
+      <xsd:element name="SecureEchoRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="text" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="SecureEchoResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="text" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </types>
+
+  <!-- Messages -->
+  <message name="SecurityHeaderMessage">
+    <part name="auth" element="tns:SecurityHeader"/>
+  </message>
+
+  <message name="PingRequestMessage"><part name="parameters" element="tns:PingRequest"/></message>
+  <message name="PingResponseMessage"><part name="parameters" element="tns:PingResponse"/></message>
+
+  <message name="RegisterUserRequestMessage"><part name="parameters" element="tns:RegisterUserRequest"/></message>
+  <message name="RegisterUserResponseMessage"><part name="parameters" element="tns:RegisterUserResponse"/></message>
+
+  <message name="LoginUserRequestMessage"><part name="parameters" element="tns:LoginUserRequest"/></message>
+  <message name="LoginUserResponseMessage"><part name="parameters" element="tns:LoginUserResponse"/></message>
+
+  <message name="DeregisterUserRequestMessage"><part name="parameters" element="tns:DeregisterUserRequest"/></message>
+  <message name="DeregisterUserResponseMessage"><part name="parameters" element="tns:DeregisterUserResponse"/></message>
+
+  <message name="SecureEchoRequestMessage"><part name="parameters" element="tns:SecureEchoRequest"/></message>
+  <message name="SecureEchoResponseMessage"><part name="parameters" element="tns:SecureEchoResponse"/></message>
+
+  <!-- PortType -->
+  <portType name="AuthPortType">
+    <operation name="Ping">
+      <input message="tns:PingRequestMessage"/>
+      <output message="tns:PingResponseMessage"/>
+    </operation>
+    <operation name="RegisterUser">
+      <input message="tns:RegisterUserRequestMessage"/>
+      <output message="tns:RegisterUserResponseMessage"/>
+    </operation>
+    <operation name="LoginUser">
+      <input message="tns:LoginUserRequestMessage"/>
+      <output message="tns:LoginUserResponseMessage"/>
+    </operation>
+    <operation name="DeregisterUser">
+      <input message="tns:DeregisterUserRequestMessage"/>
+      <output message="tns:DeregisterUserResponseMessage"/>
+    </operation>
+    <operation name="SecureEcho">
+      <input message="tns:SecureEchoRequestMessage"/>
+      <output message="tns:SecureEchoResponseMessage"/>
+    </operation>
+  </portType>
+
+  <!-- Binding -->
+  <binding name="AuthBinding" type="tns:AuthPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+
+    <operation name="Ping">
+      <soap:operation soapAction="http://example.com/auth/Ping"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+
+    <operation name="RegisterUser">
+      <soap:operation soapAction="http://example.com/auth/RegisterUser"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+
+    <operation name="LoginUser">
+      <soap:operation soapAction="http://example.com/auth/LoginUser"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+
+    <operation name="DeregisterUser">
+      <soap:operation soapAction="http://example.com/auth/DeregisterUser"/>
+      <input>
+        <soap:header message="tns:SecurityHeaderMessage" part="auth" use="literal"/>
+        <soap:body use="literal"/>
+      </input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+
+    <operation name="SecureEcho">
+      <soap:operation soapAction="http://example.com/auth/SecureEcho"/>
+      <input>
+        <soap:header message="tns:SecurityHeaderMessage" part="auth" use="literal"/>
+        <soap:body use="literal"/>
+      </input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+
+  <!-- Service -->
+  <service name="AuthService">
+    <port name="AuthPort" binding="tns:AuthBinding">
+      <soap:address location="http://localhost:9090/ws/auth"/>
+    </port>
+  </service>
+</definitions>

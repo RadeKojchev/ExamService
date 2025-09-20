@@ -1,0 +1,89 @@
+const jwt = require('jsonwebtoken');
+
+function fault(code, message) {
+  return { Fault: { faultcode: code || 'tns:Server', faultstring: message || 'Server error' } };
+}
+function getToken(headers) {
+  const h = headers && (headers.SecurityHeader || headers.securityheader);
+  return h && (h.token || h.Token);
+}
+function requireToken(headers) {
+  const token = getToken(headers);
+  if (!token) throw fault('tns:Auth', 'Missing token in SecurityHeader');
+  try { return jwt.verify(token, process.env.JWT_SECRET); }
+  catch { throw fault('tns:Auth', 'Invalid or expired token'); }
+}
+
+/** In-memory exam store (swap with DB later) */
+let nextId = 1;
+const exams = new Map(); // id -> exam object
+
+module.exports = {
+  ExamService: {
+    ExamPort: {
+
+      CreateExam(args, _cb, headers) {
+        requireToken(headers);
+        const { courseId, roomId, sessionId, teacherId, date, startTime, endTime, type } = args || {};
+
+        if (!courseId || !roomId || !sessionId || !teacherId || !date || !startTime || !endTime || !type) {
+          throw fault('tns:Validation', 'All fields are required: courseId, roomId, sessionId, teacherId, date, startTime, endTime, type');
+        }
+
+        const id = `e_${nextId++}`;
+        const exam = { id, courseId, roomId, sessionId, teacherId, date, startTime, endTime, type };
+        exams.set(id, exam);
+
+        return { examId: id };
+      },
+
+      GetExamById(args, _cb, headers) {
+        requireToken(headers);
+        const { examId } = args || {};
+        if (!examId) throw fault('tns:Validation', 'examId is required');
+
+        const exam = exams.get(examId);
+        if (!exam) throw fault('tns:NotFound', 'Exam not found');
+
+        return { exam };
+      },
+
+      ListExamsBySession(args, _cb, headers) {
+        requireToken(headers);
+        const { sessionId } = args || {};
+        if (!sessionId) throw fault('tns:Validation', 'sessionId is required');
+
+        const list = Array.from(exams.values()).filter(e => e.sessionId === sessionId);
+        return { exam: list };
+      },
+
+      UpdateExamTime(args, _cb, headers) {
+        requireToken(headers);
+        const { examId, newDate, newStartTime, newEndTime } = args || {};
+        if (!examId || !newStartTime || !newEndTime) {
+          throw fault('tns:Validation', 'examId, newStartTime and newEndTime are required (newDate optional)');
+        }
+
+        const exam = exams.get(examId);
+        if (!exam) throw fault('tns:NotFound', 'Exam not found');
+
+        if (newDate != null) exam.date = newDate;
+        exam.startTime = newStartTime;
+        exam.endTime = newEndTime;
+
+        return { success: true };
+      },
+
+      DeleteExam(args, _cb, headers) {
+        requireToken(headers);
+        const { examId } = args || {};
+        if (!examId) throw fault('tns:Validation', 'examId is required');
+
+        const existed = exams.delete(examId);
+        if (!existed) throw fault('tns:NotFound', 'Exam not found');
+
+        return { success: true };
+      }
+    }
+  }
+};
